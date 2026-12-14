@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEAM PROFIT 40/60 - Local</title>
+<style>
+:root{color-scheme:dark;--bg:#100b09;--panel:#1b110d;--line:#79551d;--gold:#f1c451;--muted:#bba98b;--green:#54d477;--red:#f27c68}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#301708,#100b09 60%);color:#f8ead0;font:15px system-ui,Arial,sans-serif}
+main{max-width:1100px;margin:auto;padding:18px}.hero,.card{border:1px solid var(--line);border-radius:13px;background:#170d09ed;padding:16px;margin-bottom:14px}
+.hero{text-align:center;background:linear-gradient(135deg,#2b1508,#100a08)}.dragon{font-size:30px}.hero h1{color:var(--gold);letter-spacing:3px;margin:3px}.muted,small{color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;margin:14px 0}button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:#21150f;color:#f7e7c8;padding:10px 13px;font-weight:700;white-space:nowrap}button.active,.primary{background:linear-gradient(120deg,#982d13,#d44a1b);border-color:#e6ad45;color:white}
+input{background:#100b09;border:1px solid #80521c;border-radius:8px;color:#fff2d6;padding:11px;width:100%;min-width:0}label{display:block;font-size:12px;font-weight:700;color:#e6c77e}label input{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.stat{background:#110b08;border:1px solid #684817;border-radius:9px;padding:12px;min-width:0}.stat b{display:block;font-size:20px;margin-top:7px;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.member-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.member-tabs button{white-space:normal}
+.hidden{display:none!important}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.bar{height:8px;background:#302017;border-radius:20px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#b87520,#f1c451)}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:12px}th,td{padding:10px;border-bottom:1px solid #49351f;text-align:left}th{color:var(--muted)}.scroll{overflow:auto}.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{padding:12px;border:1px solid var(--line);border-radius:8px;margin:10px 0;background:#21150f}
+@media(max-width:560px){main{padding:10px}.hero h1{font-size:24px}.member-tabs button{padding:9px 4px;font-size:12px}}
+</style>
+</head>
+<body><main>
+<header class="hero"><div class="dragon">🐉</div><h1>TEAM PROFIT 40/60</h1><div class="muted">QUẢN LÝ LỢI NHUẬN RIÊNG 3 THÀNH VIÊN · LƯU LOCAL</div></header>
+<nav><button class="active" data-tab="dashboard">▦ Dashboard</button><button data-tab="calc">▣ Tính lợi nhuận</button><button data-tab="history">◷ Lịch sử</button><button data-tab="monthly">▤ Tổng kết tháng</button><button data-tab="settings">⚙ Cài đặt</button></nav>
+<section id="dashboard" class="view">
+ <div class="row"><h3 class="gold">DASHBOARD TỔNG QUAN</h3><input id="dashMonth" type="month" style="max-width:170px"></div>
+ <div class="grid">
+  <div class="stat"><small>TỔNG LỢI NHUẬN</small><b id="dProfit" class="gold">0 ₫</b></div>
+  <div class="stat"><small>PHẦN CỦA BẠN · 40%</small><b id="dMine" class="green">0 ₫</b></div>
+  <div class="stat"><small>PHẦN THÀNH VIÊN · 60%</small><b id="dTheirs">0 ₫</b></div>
+  <div class="stat"><small>GIAO DỊCH</small><b id="dCount">0</b></div>
+ </div>
+ <div class="card"><h3 class="gold">THỐNG KÊ THEO THÀNH VIÊN</h3><div id="dMembers"></div></div>
+ <div class="card"><h3 class="gold">GIAO DỊCH GẦN ĐÂY</h3><div id="recent"></div></div>
+</section>
+<section id="calc" class="view hidden">
+ <div class="card">
+  <h3 class="gold">BẢNG TÍNH RIÊNG TỪNG THÀNH VIÊN</h3>
+  <div class="member-tabs" id="tabs"></div>
+  <div class="grid" style="margin-top:14px">
+   <label>TÊN THÀNH VIÊN<input id="memberName" readonly></label><label>NGÀY GHI NHẬN<input id="date" type="date"></label>
+  </div>
+  <h4 class="gold">✦ NHẬP 5 KHOẢN TIỀN ✦</h4>
+  <div class="grid" id="amounts"></div>
+  <label style="margin-top:12px">TIỀN VỐN<input id="capital" type="number" min="0" step="any" placeholder="Nhập tiền vốn"></label>
+  <div class="actions" style="justify-content:center;margin-top:14px"><button class="primary" id="calculate">▦ TÍNH TOÁN</button><button id="clear">↻ XÓA Ô NHẬP</button></div>
+  <div id="preview" class="card hidden" style="margin-top:14px">
+   <h3 class="gold">KẾT QUẢ GIAO DỊCH</h3>
+   <div class="grid"><div class="stat"><small>TỔNG 5 KHOẢN</small><b id="pTotal"></b></div><div class="stat"><small>TIỀN VỐN</small><b id="pCapital"></b></div><div class="stat"><small>LỢI NHUẬN / LỖ</small><b id="pProfit"></b></div></div>
+   <div class="grid" style="margin-top:10px"><div class="stat"><small>BẠN NHẬN 40%</small><b id="pMine" class="green"></b></div><div class="stat"><small>THÀNH VIÊN NHẬN 60%</small><b id="pTheirs" class="gold"></b></div></div>
+   <button class="primary" id="saveRecord" style="width:100%;margin-top:12px">✓ LƯU GIAO DỊCH</button>
+  </div>
+ </div>
+</section>
+<section id="history" class="view hidden"><div class="card"><div class="row"><h3 class="gold">LỊCH SỬ GIAO DỊCH</h3><button id="csv">⇩ Xuất CSV</button></div><div class="member-tabs" id="historyTabs"></div><input id="historyMonth" type="month" style="max-width:180px;margin:12px 0"><div id="historyTable" class="scroll"></div></div></section>
+<section id="monthly" class="view hidden"><div class="card"><h3 class="gold">TỔNG KẾT CUỐI THÁNG</h3><input id="month" type="month" style="max-width:180px"><div class="grid" style="margin:12px 0"><div class="stat"><small>TỔNG LỢI NHUẬN</small><b id="mProfit"></b></div><div class="stat"><small>BẠN NHẬN 40%</small><b id="mMine" class="green"></b></div><div class="stat"><small>THÀNH VIÊN NHẬN 60%</small><b id="mTheirs"></b></div></div><div id="mMembers"></div><h4 class="gold">CHI TIẾT THEO NGÀY</h4><div id="mDays" class="scroll"></div></div></section>
+<section id="settings" class="view hidden"><div class="card"><h3 class="gold">CÀI ĐẶT THÀNH VIÊN</h3><p class="muted">Đổi tên 3 thành viên. Mỗi người có một bảng tính riêng; mỗi giao dịch chia 40% cho bạn và 60% cho thành viên tương ứng.</p><div class="grid" id="names"></div><button id="saveNames" class="primary" style="margin-top:12px">LƯU TÊN</button></div>
+ <div class="card"><h3 class="gold">SAO LƯU / KHÔI PHỤC</h3><p class="muted">Dữ liệu chỉ lưu trong trình duyệt trên máy này. Hãy tải bản sao lưu định kỳ.</p><div class="actions"><button id="backup">⇩ Tải backup JSON</button><label style="display:inline-block">Khôi phục JSON<input id="restore" type="file" accept=".json"></label></div><button id="wipe" style="color:var(--red);margin-top:12px">XÓA TOÀN BỘ LỊCH SỬ</button></div>
+</section>
+<div id="notice" class="notice hidden" role="status"></div>
+<footer class="muted" style="text-align:center;padding:10px;font-size:12px">TEAM PROFIT · Local only · Không cần internet hoặc hosting để sử dụng sau khi tải file</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),KEY='team_profit_local_4060_v1';
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},month=()=>today().slice(0,7);
+let db={names:['Thành viên 1','Thành viên 2','Thành viên 3'],records:[]},who=0,pending=null,historyWho=0;
+try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.names)&&x.names.length===3&&Array.isArray(x.records))db=x}catch(e){}
+const fmt=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Number(n)||0)+' ₫',sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){notify('Không lưu được dữ liệu. Hãy sao lưu và kiểm tra bộ nhớ trình duyệt.');return false}};
+function notify(s){$('notice').textContent=s;$('notice').classList.remove('hidden')}
+function filtered(m,member=null){return db.records.filter(r=>(m==='all'||r.date.slice(0,7)===m)&&(member===null||r.member===member))}
+function setWho(i){who=i;renderTabs();$('memberName').value=db.names[i];$('date').value=today();clearForm()}
+function renderTabs(){ $('tabs').innerHTML=db.names.map((n,i)=>`<button data-who="${i}" class="${i===who?'active':''}">${esc(n)}</button>`).join('');$('historyTabs').innerHTML=db.names.map((n,i)=>`<button data-hwho="${i}" class="${i===historyWho?'active':''}">${esc(n)}</button>`).join('');document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>setWho(+b.dataset.who));document.querySelectorAll('[data-hwho]').forEach(b=>b.onclick=()=>{historyWho=+b.dataset.hwho;renderTabs();renderHistory()})}
+$('amounts').innerHTML=Array.from({length:5},(_,i)=>`<label>TIỀN ${i+1}<input id="a${i}" type="number" min="0" step="any" placeholder="0"></label>`).join('');
+function clearForm(){for(let i=0;i<5;i++)$('a'+i).value='';$('capital').value='';$('preview').classList.add('hidden');pending=null}
+function calc(){let amounts=Array.from({length:5},(_,i)=>Number($('a'+i).value)||0),capital=Number($('capital').value)||0;if(amounts.some(n=>n<0)||capital<0){notify('Số tiền không được âm.');return}let total=sum(amounts),profit=total-capital;pending={member:who,date:$('date').value||today(),amounts,capital,total,profit,mine:profit*.4,theirs:profit*.6};$('pTotal').textContent=fmt(total);$('pCapital').textContent=fmt(capital);$('pProfit').textContent=fmt(profit);$('pProfit').className=profit>=0?'green':'red';$('pMine').textContent=fmt(pending.mine);$('pTheirs').textContent=fmt(pending.theirs);$('preview').classList.remove('hidden')}
+function renderDashboard(){let rs=filtered($('dashMonth').value||month()),p=sum(rs.map(r=>r.profit)),mine=sum(rs.map(r=>r.mine)),theirs=sum(rs.map(r=>r.theirs));$('dProfit').textContent=fmt(p);$('dMine').textContent=fmt(mine);$('dTheirs').textContent=fmt(theirs);$('dCount').textContent=rs.length;let max=Math.max(1,...db.names.map((_,i)=>Math.abs(sum(rs.filter(r=>r.member===i).map(r=>r.profit)))));$('dMembers').innerHTML=db.names.map((n,i)=>{let x=rs.filter(r=>r.member===i),pr=sum(x.map(r=>r.profit)),th=sum(x.map(r=>r.theirs));return `<div class="stat" style="margin:10px 0"><div class="row"><b>${esc(n)}</b><b class="${pr>=0?'green':'red'}">${fmt(pr)}</b></div><div class="row muted" style="margin-top:6px"><span>${x.length} giao dịch</span><span>Thành viên nhận 60%: ${fmt(th)}</span></div><div class="bar"><span style="width:${Math.abs(pr)/max*100}%"></span></div></div>`}).join('');$('recent').innerHTML=rs.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,8).map(r=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #49351f"><span>${esc(r.date)} · ${esc(db.names[r.member])}</span><b class="${r.profit>=0?'green':'red'}">${fmt(r.profit)}</b></div>`).join('')||'<p class="muted">Chưa có giao dịch.</p>'}
+function renderHistory(){let rs=filtered($('historyMonth').value||'all',historyWho).sort((a,b)=>b.date.localeCompare(a.date));$('historyTable').innerHTML=rs.length?`<table><thead><tr><th>Ngày</th><th>Tổng thu</th><th>Vốn</th><th>Lãi/lỗ</th><th>Bạn 40%</th><th>TV 60%</th><th></th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.date)}</td><td>${fmt(r.total)}</td><td>${fmt(r.capital)}</td><td class="${r.profit>=0?'green':'red'}">${fmt(r.profit)}</td><td>${fmt(r.mine)}</td><td>${fmt(r.theirs)}</td><td><button data-del="${esc(r.id)}">Xóa</button></td></tr><tr><td colspan="7" class="muted">5 khoản: ${r.amounts.map(fmt).join(' · ')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Chưa có giao dịch.</p>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Xóa giao dịch này?')){db.records=db.records.filter(r=>r.id!==b.dataset.del);save();renderAll()}})}
+function renderMonthly(){let rs=filtered($('month').value||month()),p=sum(rs.map(r=>r.profit)),mine=sum(rs.map(r=>r.mine)),theirs=sum(rs.map(r=>r.theirs));$('mProfit').textContent=fmt(p);$('mProfit').className=p>=0?'green':'red';$('mMine').textContent=fmt(mine);$('mTheirs').textContent=fmt(theirs);$('mMembers').innerHTML=db.names.map((n,i)=>{let a=rs.filter(r=>r.member===i);return `<div class="stat" style="margin:8px 0"><div class="row"><b>${esc(n)}</b><b class="gold">${fmt(sum(a.map(r=>r.theirs)))}</b></div><small>Phần thành viên 60% · ${a.length} giao dịch · Tổng lãi/lỗ ${fmt(sum(a.map(r=>r.profit)))}</small></div>`}).join('');let days={};rs.forEach(r=>{days[r.date]??={p:0,m:0,t:0};days[r.date].p+=r.profit;days[r.date].m+=r.mine;days[r.date].t+=r.theirs});$('mDays').innerHTML=Object.keys(days).length?`<table><thead><tr><th>Ngày</th><th>Tổng lãi/lỗ</th><th>Bạn 40%</th><th>TV 60%</th></tr></thead><tbody>${Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,v])=>`<tr><td>${d}</td><td>${fmt(v.p)}</td><td>${fmt(v.m)}</td><td>${fmt(v.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Chưa có dữ liệu.</p>'}
+function renderNames(){$('names').innerHTML=db.names.map((n,i)=>`<label>THÀNH VIÊN ${i+1}<input data-name="${i}" value="${esc(n)}"></label>`).join('')}
+function renderAll(){renderTabs();renderDashboard();renderHistory();renderMonthly();renderNames()}
+$('calculate').onclick=calc;$('clear').onclick=clearForm;
+$('saveRecord').onclick=()=>{if(!pending)return;db.records.push({...pending,id:Date.now().toString(36)+Math.random().toString(36).slice(2)});if(save()){notify('Đã lưu giao dịch vào bảng '+db.names[who]);clearForm();renderAll()}};
+function tab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='history')renderHistory();if(id==='monthly')renderMonthly()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('dashMonth').value=$('historyMonth').value=$('month').value=month();$('date').value=today();
+$('dashMonth').onchange=renderDashboard;$('historyMonth').onchange=renderHistory;$('month').onchange=renderMonthly;
+$('saveNames').onclick=()=>{db.names=[...document.querySelectorAll('[data-name]')].map((e,i)=>e.value.trim()||'Thành viên '+(i+1));if(save()){renderAll();$('memberName').value=db.names[who];notify('Đã lưu tên thành viên.')}};
+function download(name,data,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backup').onclick=()=>download('team-profit-backup.json',JSON.stringify(db,null,2),'application/json');
+$('restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.names)||x.names.length!==3||!Array.isArray(x.records))throw Error('File không đúng định dạng');if(confirm('Khôi phục sẽ thay thế dữ liệu hiện tại. Tiếp tục?')){db=x;save();renderAll();notify('Đã khôi phục dữ liệu.')}}catch(err){notify('Lỗi khôi phục: '+err.message)}e.target.value=''};
+$('wipe').onclick=()=>{if(confirm('Xóa toàn bộ lịch sử cả 3 thành viên? Hành động này không thể hoàn tác.')){db.records=[];save();renderAll();notify('Đã xóa lịch sử.')}};
+$('csv').onclick=()=>{let rs=filtered($('historyMonth').value||'all',historyWho),rows=[['Ngày','Thành viên','Tiền 1','Tiền 2','Tiền 3','Tiền 4','Tiền 5','Tổng thu','Vốn','Lợi nhuận','Bạn 40%','Thành viên 60%'],...rs.map(r=>[r.date,db.names[r.member],...r.amounts,r.total,r.capital,r.profit,r.mine,r.theirs])];download('lich-su-'+db.names[historyWho]+'.csv','\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+renderAll();setWho(0);
+})();
+</script></body></html>
